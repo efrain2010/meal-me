@@ -1,65 +1,184 @@
-import Image from "next/image";
+import MealCard from '@/components/MealCard';
+import NotificationBanner from '@/components/NotificationBanner';
+import { CURRENT_WEEK_PLAN, EATING_HISTORY, DEFAULT_PREFERENCES, getMealById, getTopSuggestions } from '@/lib/data';
+import Link from 'next/link';
 
-export default function Home() {
+export default function DashboardPage() {
+  const today = new Date().toISOString().split('T')[0];
+  const todayPlan = CURRENT_WEEK_PLAN.days.find((d) => d.date === today);
+  const todayMeal = todayPlan?.lunchMealId ? getMealById(todayPlan.lunchMealId) : null;
+
+  // Fallback: show first meal if today is not in the plan (for demo)
+  const featuredMeal = todayMeal ?? getMealById('meal-001')!;
+
+  const suggestions = getTopSuggestions({
+    preferences: DEFAULT_PREFERENCES,
+    history: EATING_HISTORY,
+  }, 3);
+
+  const recentHistory = EATING_HISTORY.slice(-5).reverse();
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="page-container" style={{ padding: 'clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem)' }}>
+
+      {/* Notification banner */}
+      <div className="animate-fade-up-1">
+        <NotificationBanner plan={CURRENT_WEEK_PLAN} />
+      </div>
+
+      {/* Hero greeting */}
+      <div className="animate-fade-up-2" style={{ marginBottom: 40 }}>
+        <p style={{ fontSize: '0.82rem', fontWeight: 500, color: 'var(--terra)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 6 }}>
+          {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+        </p>
+        <h1 style={{ margin: '0 0 8px', fontFamily: 'var(--font-display)' }}>Good {getGreeting()}, Chef! 🌿</h1>
+        <p style={{ color: 'var(--warm-grey)', fontSize: '1rem', maxWidth: 480, margin: 0 }}>
+          Here&apos;s your lunch plan for today and what&apos;s coming up this week.
+        </p>
+      </div>
+
+      {/* Main grid */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'minmax(0,1fr) minmax(0,340px)',
+          gap: 28,
+          alignItems: 'start',
+        }}
+        className="animate-fade-up-3"
+      >
+        {/* Left column */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
+
+          {/* Today's lunch */}
+          <section>
+            <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', marginBottom: 16 }}>
+              Today&apos;s Lunch
+            </h2>
+            <div style={{ maxWidth: 480 }}>
+              <MealCard meal={featuredMeal} />
+            </div>
+          </section>
+
+          {/* This week's plan preview */}
+          <section>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+              <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', margin: 0 }}>This Week</h2>
+              <Link
+                href="/calendar"
+                style={{ fontSize: '0.82rem', color: 'var(--forest)', fontWeight: 500, textDecoration: 'none' }}
+              >
+                Full calendar →
+              </Link>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {CURRENT_WEEK_PLAN.days.map((day) => {
+                const meal = day.lunchMealId ? getMealById(day.lunchMealId) : null;
+                const isToday = day.date === today;
+                return (
+                  <Link
+                    key={day.date}
+                    href={meal ? `/meal/${meal.id}` : '/calendar'}
+                    style={{ textDecoration: 'none' }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 14,
+                        background: isToday ? 'var(--forest-lt)' : 'var(--surface)',
+                        border: isToday ? '1.5px solid var(--forest)' : '1px solid var(--border)',
+                        borderRadius: 12,
+                        padding: '10px 14px',
+                        transition: 'box-shadow 0.2s ease',
+                      }}
+                    >
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: isToday ? 'var(--forest)' : 'var(--warm-grey)', width: 36, flexShrink: 0 }}>
+                        {new Date(day.date).toLocaleDateString('en-GB', { weekday: 'short' })}
+                      </span>
+                      {meal ? (
+                        <>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={meal.image} alt="" style={{ width: 36, height: 36, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                          <span style={{ fontSize: '0.875rem', fontWeight: 500, color: 'var(--charcoal)' }}>{meal.name}</span>
+                          <span style={{ marginLeft: 'auto', fontSize: '0.75rem', color: 'var(--warm-grey)' }}>{meal.nutrition.calories} kcal</span>
+                        </>
+                      ) : (
+                        <span style={{ fontSize: '0.82rem', color: 'var(--warm-grey-lt)', fontStyle: 'italic' }}>No meal planned</span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Right sidebar */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+
+          {/* Suggested for you */}
+          <section
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 16,
+              padding: 20,
+              boxShadow: 'var(--shadow-sm)',
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+              <h3 style={{ fontFamily: 'var(--font-display)', margin: 0, fontSize: '1rem' }}>Suggested for You</h3>
+              <Link href="/suggestions" style={{ fontSize: '0.78rem', color: 'var(--forest)', fontWeight: 500, textDecoration: 'none' }}>See all</Link>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              {suggestions.map(({ meal, score }) => (
+                <MealCard key={meal.id} meal={meal} score={score} compact />
+              ))}
+            </div>
+          </section>
+
+          {/* Recent history */}
+          <section
+            style={{
+              background: 'var(--surface)',
+              border: '1px solid var(--border)',
+              borderRadius: 16,
+              padding: 20,
+              boxShadow: 'var(--shadow-sm)',
+            }}
           >
-            Documentation
-          </a>
+            <h3 style={{ fontFamily: 'var(--font-display)', margin: '0 0 14px', fontSize: '1rem' }}>Recently Eaten</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {recentHistory.map((record) => {
+                const meal = getMealById(record.mealId);
+                if (!meal) return null;
+                return (
+                  <Link key={`${record.date}-${record.mealId}`} href={`/meal/${meal.id}`} style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 10 }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={meal.image} alt="" style={{ width: 34, height: 34, borderRadius: 8, objectFit: 'cover', flexShrink: 0 }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ fontSize: '0.8rem', fontWeight: 500, color: 'var(--charcoal)', margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meal.name}</p>
+                      <p style={{ fontSize: '0.7rem', color: 'var(--warm-grey)', margin: 0 }}>{new Date(record.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</p>
+                    </div>
+                    {record.rating !== undefined && (
+                      <span style={{ fontSize: '0.8rem' }}>{'⭐'.repeat(record.rating)}</span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
+
+function getGreeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'morning';
+  if (h < 17) return 'afternoon';
+  return 'evening';
+}
+

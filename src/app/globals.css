@@ -1,26 +1,145 @@
+/* ── Google Fonts ───────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
 @import "tailwindcss";
 
+/* ── Design Tokens ──────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colours */
+  --cream:      #faf7f2;
+  --cream-dark: #f0ead9;
+  --forest:     #2d5a3d;
+  --forest-mid: #3d7a54;
+  --forest-lt:  #e8f2ec;
+  --terra:      #c4613a;
+  --terra-lt:   #fceee8;
+  --charcoal:   #1c1c1a;
+  --warm-grey:  #7a7167;
+  --warm-grey-lt: #d4cfca;
+
+  /* Semantic */
+  --background: var(--cream);
+  --surface:    #ffffff;
+  --foreground: var(--charcoal);
+  --muted:      var(--warm-grey);
+  --border:     var(--warm-grey-lt);
+  --accent:     var(--terra);
+  --primary:    var(--forest);
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body:    'DM Sans', system-ui, sans-serif;
+
+  /* Spacing */
+  --nav-height: 64px;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(28,28,26,.06), 0 1px 2px rgba(28,28,26,.04);
+  --shadow-md:  0 4px 16px rgba(28,28,26,.08), 0 2px 6px rgba(28,28,26,.06);
+  --shadow-lg:  0 12px 40px rgba(28,28,26,.12), 0 4px 12px rgba(28,28,26,.08);
+
+  /* Grain overlay */
+  --grain-opacity: 0.035;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* ── Reset & Base ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  /* Subtle grain texture */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
 }
+
+/* ── Typography ─────────────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--charcoal);
+}
+
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: clamp(1.1rem, 2.5vw, 1.4rem); }
+
+/* ── Utility Classes ────────────────────────────────────────── */
+.font-display { font-family: var(--font-display); }
+.font-body    { font-family: var(--font-body); }
+
+.page-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 clamp(1rem, 4vw, 2.5rem);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* ── Animations ─────────────────────────────────────────────── */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.65; }
+}
+
+.animate-fade-up-1 { animation: fade-up 0.5s ease both 0ms; }
+.animate-fade-up-2 { animation: fade-up 0.5s ease both 80ms; }
+.animate-fade-up-3 { animation: fade-up 0.5s ease both 160ms; }
+.animate-fade-up-4 { animation: fade-up 0.5s ease both 240ms; }
+.animate-fade-up-5 { animation: fade-up 0.5s ease both 320ms; }
+.animate-fade-in   { animation: fade-in 0.4s ease both; }
+.animate-pulse-soft { animation: pulse-soft 2s ease infinite; }
+
+/* ── Ranked list hover ────────────────────────────────────── */
+.ranked-row:hover { background: var(--cream) !important; }
+
+/* ── Category Pill colours ──────────────────────────────────── */
+.cat-protein-bowl  { background: #e8f4ff; color: #1a5fa8; }
+.cat-grain-bowl    { background: #fef9e8; color: #8a6800; }
+.cat-salad         { background: #e8f2ec; color: #2d5a3d; }
+.cat-pasta         { background: #fff0eb; color: #8b3a1f; }
+.cat-soup          { background: #fdeef8; color: #7a2060; }
+.cat-wrap          { background: #edfaf4; color: #1a6645; }
+.cat-stir-fry      { background: #fff8e8; color: #8a5500; }
+.cat-vegetarian    { background: #f0fae8; color: #3a6600; }
+.cat-seafood       { background: #e8f6ff; color: #0a5c8a; }
+
