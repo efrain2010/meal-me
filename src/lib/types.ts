@@ -1,15 +1,15 @@
 // ─── Meal & Ingredients ───────────────────────────────────────────────────────
 
 export type MealCategory =
-  | 'protein-bowl'
-  | 'grain-bowl'
-  | 'salad'
-  | 'pasta'
-  | 'soup'
-  | 'wrap'
-  | 'stir-fry'
-  | 'vegetarian'
-  | 'seafood';
+  | "protein-bowl"
+  | "grain-bowl"
+  | "salad"
+  | "pasta"
+  | "soup"
+  | "wrap"
+  | "stir-fry"
+  | "vegetarian"
+  | "seafood";
 
 export interface Ingredient {
   name: string;
@@ -21,9 +21,9 @@ export interface Ingredient {
 export interface NutritionInfo {
   calories: number;
   protein: number; // grams
-  carbs: number;   // grams
-  fat: number;     // grams
-  fiber: number;   // grams
+  carbs: number; // grams
+  fat: number; // grams
+  fiber: number; // grams
 }
 
 export interface Meal {
@@ -32,9 +32,9 @@ export interface Meal {
   description: string;
   category: MealCategory;
   tags: string[]; // e.g. ['high-protein', 'mexican', 'chicken']
-  image: string;  // URL or local path
-  prepTime: number;  // minutes
-  cookTime: number;  // minutes
+  image: string; // URL or local path
+  prepTime: number; // minutes
+  cookTime: number; // minutes
   servings: number;
   ingredients: Ingredient[];
   instructions: string[];
@@ -45,7 +45,7 @@ export interface Meal {
 // ─── Meal Plan & Calendar ─────────────────────────────────────────────────────
 
 export interface DayPlan {
-  date: string;      // ISO date string, e.g. '2026-03-09'
+  date: string; // ISO date string, e.g. '2026-03-09'
   lunchMealId: string | null;
   accepted: boolean;
   skipped: boolean;
@@ -61,17 +61,17 @@ export interface WeekPlan {
 // ─── User Preferences ─────────────────────────────────────────────────────────
 
 export type DietaryRestriction =
-  | 'vegetarian'
-  | 'vegan'
-  | 'gluten-free'
-  | 'dairy-free'
-  | 'low-carb'
-  | 'high-protein'
-  | 'nut-free';
+  | "vegetarian"
+  | "vegan"
+  | "gluten-free"
+  | "dairy-free"
+  | "low-carb"
+  | "high-protein"
+  | "nut-free";
 
 export interface UserPreferences {
-  favouriteDishes: string[];          // e.g. ['grilled chicken', 'buddha bowl']
-  favouriteCuisines: string[];        // e.g. ['mexican', 'mediterranean']
+  favouriteDishes: string[]; // e.g. ['grilled chicken', 'buddha bowl']
+  favouriteCuisines: string[]; // e.g. ['mexican', 'mediterranean']
   dietaryRestrictions: DietaryRestriction[];
   dislikedIngredients: string[];
   targetCalories?: number;
@@ -81,9 +81,9 @@ export interface UserPreferences {
 // ─── Eating History ───────────────────────────────────────────────────────────
 
 export interface EatingRecord {
-  date: string;       // ISO date string
+  date: string; // ISO date string
   mealId: string;
-  rating?: number;    // 1–5 after eating
+  rating?: number; // 1–5 after eating
   notes?: string;
 }
 
@@ -97,6 +97,6 @@ export interface ScoredMeal {
 
 export interface SuggestionContext {
   preferences: UserPreferences;
-  history: EatingRecord[];        // last 30 days
-  currentWeekPlan?: DayPlan[];    // meals already in this week
+  history: EatingRecord[]; // last 30 days
+  currentWeekPlan?: DayPlan[]; // meals already in this week
 }

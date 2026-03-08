@@ -1,0 +1,138 @@
+// MealMe — Prisma Schema
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum MealCategory {
+  PROTEIN_BOWL
+  GRAIN_BOWL
+  SALAD
+  PASTA
+  SOUP
+  WRAP
+  STIR_FRY
+  VEGETARIAN
+  SEAFOOD
+}
+
+enum DietaryRestriction {
+  VEGETARIAN
+  VEGAN
+  GLUTEN_FREE
+  DAIRY_FREE
+  LOW_CARB
+  HIGH_PROTEIN
+  NUT_FREE
+}
+
+// ─── Meal & Ingredients ───────────────────────────────────────────────────────
+
+model Meal {
+  id           String       @id @default(cuid())
+  name         String
+  description  String
+  category     MealCategory
+  tags         String[]
+  image        String
+  prepTime     Int
+  cookTime     Int
+  servings     Int
+  instructions String[]
+  ingredients  Ingredient[]
+  nutrition    Nutrition?
+  dayPlans     DayPlan[]
+  eatingRecords EatingRecord[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@map("meals")
+}
+
+model Ingredient {
+  id     String  @id @default(cuid())
+  name   String
+  amount String
+  unit   String
+  aisle  String?
+  mealId String
+  meal   Meal    @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@map("ingredients")
+}
+
+model Nutrition {
+  id       String @id @default(cuid())
+  calories Int
+  protein  Float
+  carbs    Float
+  fat      Float
+  fiber    Float
+  mealId   String @unique
+  meal     Meal   @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition")
+}
+
+// ─── Meal Planning ───────────────────────────────────────────────────────────
+
+model WeekPlan {
+  id               String    @id @default(cuid())
+  weekStart        DateTime
+  notificationSent Boolean   @default(false)
+  confirmedAt      DateTime?
+  days             DayPlan[]
+  createdAt        DateTime  @default(now())
+
+  @@map("week_plans")
+}
+
+model DayPlan {
+  id         String   @id @default(cuid())
+  date       DateTime
+  accepted   Boolean  @default(false)
+  skipped    Boolean  @default(false)
+  weekPlanId String
+  weekPlan   WeekPlan @relation(fields: [weekPlanId], references: [id], onDelete: Cascade)
+  mealId     String?
+  meal       Meal?    @relation(fields: [mealId], references: [id], onDelete: SetNull)
+
+  @@unique([weekPlanId, date])
+  @@map("day_plans")
+}
+
+// ─── User Preferences ────────────────────────────────────────────────────────
+
+model UserPreference {
+  id                  String               @id @default(cuid())
+  favouriteDishes     String[]
+  favouriteCuisines   String[]
+  dietaryRestrictions DietaryRestriction[]
+  dislikedIngredients String[]
+  targetCalories      Int?
+  servings            Int                  @default(2)
+  updatedAt           DateTime             @updatedAt
+
+  @@map("user_preferences")
+}
+
+// ─── Eating History ───────────────────────────────────────────────────────────
+
+model EatingRecord {
+  id     String   @id @default(cuid())
+  date   DateTime
+  rating Int?
+  notes  String?
+  mealId String
+  meal   Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+
+  @@map("eating_records")
+}
